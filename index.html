@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galaxy Model Selector — Isolated Visual Sandbox</title>
+  <link rel="stylesheet" href="./galaxy-selector.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #141416;
+      color: #e8e8ec;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px 36px;
+      background: radial-gradient(circle at 50% 42%, #1b1c20 0%, #121214 70%);
+    }
+
+    /* Minimal quiet sandbox bar at top */
+    .sandbox-bar {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .sandbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sandbox-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: #d6d8e0;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .sandbox-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .sandbox-chip[data-active="true"] {
+      border-color: rgba(122, 183, 255, 0.45);
+      background: rgba(122, 183, 255, 0.12);
+      color: #9bc8ff;
+    }
+
+    .callback-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.58);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 420px;
+    }
+
+    .hint-line {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.36);
+      text-align: center;
+      margin-bottom: auto;
+      margin-top: 12px;
+    }
+
+    /* Dark chat composer bar matching the video */
+    .composer-shell {
+      width: 100%;
+      max-width: 720px;
+      border-radius: 26px;
+      background: #212124;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      padding: 16px 16px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .composer-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f0f0f4;
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      height: 28px;
+    }
+
+    .composer-input::placeholder {
+      color: rgba(255, 255, 255, 0.34);
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .mic-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mic-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .voice-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: #ff4fa3;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 79, 163, 0.38);
+    }
+
+    .voice-btn:hover {
+      filter: brightness(1.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="sandbox-bar">
+      <div class="sandbox-controls">
+        <button id="modeToggle" class="sandbox-chip" data-active="false" type="button">
+          真实规格：Luna 最高 Max · 仅 Astra 支持 ∞
+        </button>
+        <button id="soundToggle" class="sandbox-chip" data-active="true" type="button">
+          音效：开
+        </button>
+      </div>
+      <div id="callbackLog" class="callback-readout">Codex callback: ready</div>
+    </div>
+
+    <div class="hint-line">
+      中央左右拖动调节推理档位 · 点击或拖入左右边缘天体切换模型 · 点击 ∞ 切换 Persistent 轨道
+    </div>
+
+    <div class="composer-shell">
+      <input class="composer-input" type="text" placeholder="Ask Codex anything (isolated visual sandbox)..." />
+      <div class="composer-actions">
+        <div id="selectorMount"></div>
+        <button class="mic-btn" type="button" title="Voice input (decorative)" aria-label="Microphone">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 18v3"/>
+          </svg>
+        </button>
+        <button class="voice-btn" type="button" title="Audio mode (decorative)" aria-label="Audio waveform">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M6 10v4M10 6v12M14 8v8M18 10v4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createGalaxySelector } from './galaxy-selector.js';
+
+    const LUNA_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'].map((e) => ({ reasoningEffort: e }));
+    const STD_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'].map((e) => ({ reasoningEffort: e }));
+    const ASTRA_EFFORTS = [...STD_EFFORTS, { reasoningEffort: 'persistent' }];
+
+    function buildModels(allPersistent) {
+      return [
+        {
+          model: 'gpt-6-luna',
+          displayName: 'GPT-6 Luna',
+          family: 'luna',
+          supportedReasoningEfforts: allPersistent ? [...LUNA_EFFORTS, { reasoningEffort: 'persistent' }] : LUNA_EFFORTS,
+          defaultReasoningEffort: 'high',
+          contextWindow: 272000,
+        },
+        {
+          model: 'gpt-6.1-terra',
+          displayName: 'GPT-6.1 Terra',
+          family: 'terra',
+          supportedReasoningEfforts: allPersistent ? ASTRA_EFFORTS : STD_EFFORTS,
+          defaultReasoningEffort: 'high',
+          contextWindow: 500000,
+        },
+        {
+          model: 'gpt-6.2-sol',
+          displayName: 'GPT-6.2 Sol',
+          family: 'sol',
+          supportedReasoningEfforts: allPersistent ? ASTRA_EFFORTS : STD_EFFORTS,
+          defaultReasoningEffort: 'xhigh',
+          contextWindow: 500000,
+        },
+        {
+          model: 'gpt-6.3-astra',
+          displayName: 'GPT-6.3 Astra',
+          family: 'astra',
+          supportedReasoningEfforts: ASTRA_EFFORTS,
+          defaultReasoningEffort: 'max',
+          contextWindow: 272000,
+        },
+        {
+          model: 'gpt-6.2-astra',
+          displayName: 'GPT-6.2 Astra',
+          family: 'astra',
+          supportedReasoningEfforts: STD_EFFORTS,
+          defaultReasoningEffort: 'high',
+          contextWindow: 272000,
+        },
+      ];
+    }
+
+    let videoAllPersistent = false;
+    let soundOn = true;
+    const logEl = document.getElementById('callbackLog');
+
+    const selector = createGalaxySelector(document.getElementById('selectorMount'), {
+      models: buildModels(videoAllPersistent),
+      model: 'gpt-6.3-astra',
+      reasoningEffort: 'max',
+      selectedServiceTier: 'fast',
+      soundEnabled: soundOn,
+      onSelectModel(modelId, effort) {
+        logEl.textContent = `onSelectModel("${modelId}", "${effort}")`;
+      },
+      onSelectServiceTier(tier) {
+        logEl.textContent = `onSelectServiceTier("${tier}")`;
+      },
+    });
+
+    // Open popover immediately for effortless visual inspection
+    selector.open();
+
+    const modeToggle = document.getElementById('modeToggle');
+    modeToggle.addEventListener('click', () => {
+      videoAllPersistent = !videoAllPersistent;
+      modeToggle.dataset.active = String(videoAllPersistent);
+      modeToggle.textContent = videoAllPersistent
+        ? '演示覆盖：全部天体解锁 ∞'
+        : '真实规格：Luna 最高 Max · 仅 Astra 支持 ∞';
+      selector.update({ models: buildModels(videoAllPersistent) });
+    });
+
+    const soundToggle = document.getElementById('soundToggle');
+    soundToggle.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundToggle.dataset.active = String(soundOn);
+      soundToggle.textContent = soundOn ? '音效：开' : '音效：关';
+      selector.setSoundEnabled(soundOn);
+    });
+  </script>
+</body>
+</html>
