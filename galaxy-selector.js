@@ -164,6 +164,7 @@ export function createGalaxySelector(container, initialOptions = {}) {
   container.appendChild(root);
 
   const popover = root.querySelector('.gms-popover');
+  popover.inert = true;
   const canvas = root.querySelector('.gms-canvas');
   const overlay = root.querySelector('.gms-overlay');
   const speedBtn = root.querySelector('.gms-speed-btn');
@@ -377,6 +378,7 @@ export function createGalaxySelector(container, initialOptions = {}) {
 
   function setSubmodelsOpen(flag) {
     state.submodelsOpen = Boolean(flag);
+    submodelsEl.inert = !state.submodelsOpen;
     submodelsEl.dataset.open = String(state.submodelsOpen);
     modelTrigger.setAttribute('aria-expanded', String(state.submodelsOpen));
   }
@@ -385,7 +387,14 @@ export function createGalaxySelector(container, initialOptions = {}) {
     const next = Boolean(flag);
     if (state.open === next) return;
     state.open = next;
-    if (!next && drag) {state.reasoningEffort=drag.startEffort; drag=null;}
+    if (!next && drag) {
+      const { pointerId, startEffort, dragStartLast } = drag;
+      drag = null;
+      if (canvas.hasPointerCapture?.(pointerId)) canvas.releasePointerCapture(pointerId);
+      state.reasoningEffort = startEffort;
+      state.lastNonPersistentEffort = dragStartLast;
+    }
+    popover.inert = !next;
     popover.dataset.open = String(next);
     pill.setAttribute('aria-expanded', String(next));
     if (next) {
@@ -415,6 +424,7 @@ export function createGalaxySelector(container, initialOptions = {}) {
     const edgeZone = localX < 0.23 ? -1 : localX > 0.77 ? 1 : 0;
 
     drag = {
+      dragStartLast: state.lastNonPersistentEffort,
       startModel: state.model, startEffort: state.reasoningEffort,
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -481,6 +491,7 @@ export function createGalaxySelector(container, initialOptions = {}) {
     if (finished.startModel !== state.model) return;
     if (e.type === 'pointercancel') {
       state.reasoningEffort = finished.startEffort;
+      state.lastNonPersistentEffort = finished.dragStartLast;
       syncUI(false);
       return;
     }

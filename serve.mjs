@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dir = fileURLToPath(new URL('.', import.meta.url));
@@ -18,7 +18,7 @@ const server = createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
   const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const full = resolve(dir, rel);
-  if (!full.startsWith(resolve(dir))) {
+  if (!new Set(['index.html','galaxy-selector.js','galaxy-selector.css','audio-synth.js','celestial-renderer.js','surfaces/luna-material.webp','surfaces/terra-material.webp']).has(rel)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;

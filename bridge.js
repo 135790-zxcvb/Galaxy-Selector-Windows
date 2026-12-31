@@ -11,7 +11,7 @@ function installGalaxy(){
       const nodes=[...document.querySelectorAll(selector)].filter(showing);
       const states=nodes.map(n=>read(n)?'已就绪':reason);
       const open=ui?.root.querySelector('.gms-popover').dataset.open==='true';
-      return ['Galaxy 1.1',enabled?'Codex 已识别':'未识别为 Codex','按钮 '+nodes.length,...states,'最近事件 '+last,open?'面板已打开':'面板未打开',error].filter(Boolean).join(' | ');
+      return ['Galaxy 1.1.1',enabled?'Codex 已识别':'未识别为 Codex','按钮 '+nodes.length,...states,'最近事件 '+last,open?'面板已打开':'面板未打开',error].filter(Boolean).join(' | ');
     }catch(e){return '检测异常 '+e.name;}
   }
   const tier=v=>v==null||v==='standard'?'default':v==='priority'?'fast':v;
@@ -112,7 +112,7 @@ function installGalaxy(){
       anchor=node;
       if(!ui){
         host=document.createElement('div');host.id='gms-desktop';
-        host.style.cssText='all:initial;position:fixed;z-index:2147483000;width:0;height:0;';
+        host.style.cssText='all:initial;pointer-events:none;position:fixed;z-index:2147483000;width:0;height:0;';
         document.body.append(host);
         const shadow=host.attachShadow({mode:'open'}), style=document.createElement('style');
         style.textContent='button{font:inherit;cursor:pointer}'+styles+'\n *{box-sizing:border-box} .gms-pill{display:none} .gms-root{position:absolute;right:0;bottom:0} .gms-speed-btn:disabled{opacity:.4;cursor:default}';

@@ -101,6 +101,13 @@
   z-index: 9999;
 }
 
+/* Descendants explicitly opt into hit testing when visible. Disable the
+   whole tree immediately, including the footer during the fade-out. */
+.gms-popover[data-open="false"],
+.gms-popover[data-open="false"] * {
+  pointer-events: none !important;
+}
+
 .gms-popover[data-open="true"] {
   opacity: 1;
   transform: translateY(0) scale(1);

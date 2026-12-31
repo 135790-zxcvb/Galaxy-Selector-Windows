@@ -124,4 +124,3 @@ export function committedFiber(node) {
   if (root?.stateNode?.current && root.stateNode.current!==root && fiber?.alternate) fiber=fiber.alternate;
   return fiber;
 }
-

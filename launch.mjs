@@ -100,7 +100,7 @@ async function main(){
         if(result===(remove?'removed':'installed'))count++;
       }
       if(count&&!remove){
-        console.log('Galaxy 1.1 已连接。请在 20 秒内进入 Codex，关闭原菜单并点击模型按钮。');
+        console.log('Galaxy 1.1.1 已连接。请在 20 秒内进入 Codex，关闭原菜单并点击模型按钮。');
         const seen=new Map();
         for(let n=0;n<21;n++){
           for(const [index,page] of pages.entries()){

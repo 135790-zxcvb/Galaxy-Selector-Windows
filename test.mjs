@@ -53,6 +53,34 @@ assert(click());
 
 const host=doc.body.kids.at(-1),root=host.shadowRoot.kids.at(-1);
 const find=s=>root.querySelector('.gms-'+s);
+const panel=find('popover');
+assert.equal(panel.inert,false);
+assert.match(host.style.cssText,/pointer-events:none/);
+assert.match(host.shadowRoot.kids[0].textContent,/gms-popover\[data-open="false"\] \*\s*\{\s*pointer-events: none !important/);
+function verifyClosed(){
+  assert.equal(panel.inert,true);
+  assert.equal(panel.dataset.open,'false');
+  assert.equal(find('submodels').inert,true);
+  const input=new Node();
+  input.closest=()=>null;
+  for(const type of ['pointerdown','mousedown','click']){
+    win.events[type]({type,button:0,target:input,preventDefault(){assert.fail('blocked input')}});
+  }
+  assert(click());assert.equal(panel.inert,false);
+}
+assert(click());verifyClosed();
+doc.events.pointerdown({composedPath:()=>[new Node()]});verifyClosed();
+const canvas=find('canvas');
+let captured=false;
+canvas.setPointerCapture=()=>{captured=true};
+canvas.hasPointerCapture=()=>captured;
+canvas.releasePointerCapture=()=>{captured=false};
+canvas.events.pointerdown({button:0,pointerId:9,clientX:155});
+assert(captured);
+doc.events.keydown({key:'Escape',preventDefault(){}});
+assert(!captured);verifyClosed();
+assert.equal(calls.length,0);
+console.log('PASS: closed panel, outside click, Escape during drag, input event passthrough, reopen');
 const fire=async node=>{node.events.click();await Promise.resolve()};
 await fire(find('speed-btn'));assert.equal(p.selectedServiceTier,'priority');
 await fire(find('infinity-btn'));assert.equal(p.reasoningEffort,'persistent');
